@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dream Interpreter</title>
+    <meta name="description" content="Enter your dream symbols and get instant interpretations. Search dream meanings for snakes, falling, water, and more.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Google AdSense - Uncomment and add your pub-id to enable ads -->
+    <!-- <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-YOUR_PUB_ID" crossorigin="anonymous"></script> -->
+    
+    <style>
+        :root {
+            --bg: #0f0f0f;
+            --card-bg: #1a1a1a;
+            --card-hover: #222222;
+            --border: #2a2a2a;
+            --text: #ffffff;
+            --text-muted: #888888;
+            --accent: #8b5cf6;
+            --accent-glow: rgba(139, 92, 246, 0.3);
+            --green: #22c55e;
+            --purple: #a855f7;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 40px 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, var(--accent), var(--purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        /* Help Toggle */
+        .help-toggle {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--accent);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            box-shadow: 0 4px 20px rgba(139, 92, 246, 0.4);
+            transition: all 0.2s ease;
+            z-index: 100;
+        }
+
+        .help-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        /* Help Panel */
+        .help-panel {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 400px;
+            max-width: 90vw;
+            height: 100vh;
+            background: var(--card-bg);
+            border-left: 1px solid var(--border);
+            padding: 24px;
+            overflow-y: auto;
+            transition: right 0.3s ease;
+            z-index: 200;
+        }
+
+        .help-panel.open {
+            right: 0;
+        }
+
+        .help-panel h2 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .help-panel h3 {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin: 20px 0 10px;
+            color: var(--accent);
+        }
+
+        .help-panel p, .help-panel li {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .help-panel ul {
+            padding-left: 20px;
+        }
+
+        .help-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* Overlay */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 150;
+        }
+
+        .overlay.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Search */
+        .search-section {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .search-input {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px 20px;
+            font-size: 1.1rem;
+            color: var(--text);
+            transition: all 0.2s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .search-hint {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 12px;
+        }
+
+        /* Common Symbols */
+        .common-symbols {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .symbol-chip {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 6px 14px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .symbol-chip:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* Results */
+        .results-section {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+        }
+
+        .result-card {
+            background: var(--bg);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        .result-card:last-child {
+            margin-bottom: 0;
+        }
+
+        .result-keyword {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 8px;
+        }
+
+        .result-meaning {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            line-height: 1.7;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+        }
+
+        .no-results-icon {
+            font-size: 3rem;
+            margin-bottom: 16px;
+        }
+
+        /* Stats */
+        .stats {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .disclaimer {
+            text-align: center;
+            margin-top: 32px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <button class="help-toggle" onclick="toggleHelp()">?</button>
+
+    <div class="overlay" onclick="toggleHelp()"></div>
+
+    <div class="help-panel">
+        <button class="help-close" onclick="toggleHelp()">&times;</button>
+        <h2>🌙 How It Works</h2>
+        
+        <h3>About Dream Interpretation</h3>
+        <p>Dream interpretation is the art of understanding the hidden meanings behind the symbols, people, and events in your dreams. Throughout history, dreams have been seen as messages from the unconscious mind.</p>
+        
+        <h3>How to Use This Tool</h3>
+        <ol>
+            <li><strong>Think about your dream</strong> — What stood out? Was it a person, animal, object, or situation?</li>
+            <li><strong>Enter keywords</strong> — Type what you remember (e.g., "snake", "falling", "water", "house")</li>
+            <li><strong>Get your interpretation</strong> — We'll match common dream symbols to give you insights</li>
+        </ol>
+        
+        <h3>Common Dream Symbols</h3>
+        <ul>
+            <li><strong>Water</strong> — Emotions, subconscious, life transitions</li>
+            <li><strong>Flying</strong> — Freedom, ambition, breaking free</li>
+            <li><strong>Snakes</strong> — Hidden fears, transformation, healing</li>
+            <li><strong>Falling</strong> — Loss of control, anxiety, letting go</li>
+            <li><strong>Teeth</strong> — Self-image, aging, confidence</li>
+            <li><strong>Being chased</strong> — Avoidance, anxiety, running from issues</li>
+            <li><strong>Death</strong> — Endings, new beginnings, transformation</li>
+            <li><strong>House</strong> — Self, psyche, different aspects of yourself</li>
+        </ul>
+        
+        <h3>Understanding Your Dreams</h3>
+        <p>Remember: Dream interpretation is subjective. These interpretations are general guidelines—not absolute truths. Your personal associations and life context matter most.</p>
+        
+        <p>Consider:</p>
+        <ul>
+            <li>How did the dream make you feel?</li>
+            <li>What's happening in your waking life right now?</li>
+            <li>What does this symbol mean to <em>you</em> personally?</li>
+        </ul>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>🌙 Dream Interpreter</h1>
+            <p>Enter dream symbols to discover their meaning</p>
+        </div>
+
+        <!-- AdSense Ad Slot 1 -->
+        <!-- <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-YOUR_PUB_ID" data-ad-slot="YOUR_AD_SLOT" data-ad-format="auto"></ins> -->
+
+        <div class="search-section">
+            <input 
+                type="text" 
+                class="search-input" 
+                id="searchInput" 
+                placeholder="Type a dream symbol (e.g., snake, water, falling, house...)"
+                autocomplete="off"
+            >
+            <div class="search-hint">Try: snake, water, flying, teeth, death, house, car, baby...</div>
+            
+            <div class="common-symbols">
+                <span class="symbol-chip" onclick="search('snake')">🐍 Snake</span>
+                <span class="symbol-chip" onclick="search('water')">🌊 Water</span>
+                <span class="symbol-chip" onclick="search('falling')">⬇️ Falling</span>
+                <span class="symbol-chip" onclick="search('flying')">✈️ Flying</span>
+                <span class="symbol-chip" onclick="search('house')">🏠 House</span>
+                <span class="symbol-chip" onclick="search('baby')">👶 Baby</span>
+                <span class="symbol-chip" onclick="search('death')">💀 Death</span>
+                <span class="symbol-chip" onclick="search('car')">🚗 Car</span>
+            </div>
+        </div>
+
+        <div class="results-section" id="resultsSection">
+            <div class="no-results">
+                <div class="no-results-icon">✨</div>
+                <p>Enter a dream symbol above to get its interpretation</p>
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-value" id="symbolCount">0</div>
+                <div class="stat-label">Symbols</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="searchCount">0</div>
+                <div class="stat-label">Searches Today</div>
+            </div>
+        </div>
+
+        <!-- AdSense Ad Slot 2 -->
+        <!-- <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-YOUR_PUB_ID" data-ad-slot="YOUR_AD_SLOT" data-ad-format="auto"></ins> -->
+
+        <div class="disclaimer">
+            Dream interpretations are for educational purposes only. They are general guidelines, not professional advice. Your dreams are unique to you—consider what these symbols mean personally.
+        </div>
+    </div>
+
+    <!-- AdSense Init -->
+    <!-- <script>(adsbygoogle = window.adsbygoogle || []).push({});</script> -->
+
+    <script>
+        // Dream interpretations database
+        const dreams = [
+            { keyword: "snake", meaning: "Snakes in dreams often represent hidden fears, transformation, or healing. They can symbolize something toxic in your life or a person you distrust. Alternatively, snakes may represent your primal energy and creative potential. The context matters—was the snake threatening or peaceful?" },
+            { keyword: "water", meaning: "Water represents your emotions and subconscious mind. Calm water suggests emotional peace, while turbulent water indicates emotional upheaval. Deep water can symbolize the deep unconscious. Wading through water may indicate you're working through emotional issues." },
+            { keyword: "falling", meaning: "Falling dreams often reflect feelings of losing control in waking life. They can indicate anxiety, insecurity, or fear of failure. Some interpreters say falling means you're letting go of something or experiencing a major life change." },
+            { keyword: "flying", meaning: "Flying dreams symbolize freedom, ambition, and breaking free from limitations. They can represent your desire for independence or indicate you're rising above problems. The height and ease of flight reflect your confidence level." },
+            { keyword: "house", meaning: "Houses represent different aspects of your psyche. The basement is your unconscious, the attic is your intellect, the kitchen is creativity, and the bedroom is intimacy. Rooms you can't access may represent unexplored parts of yourself." },
+            { keyword: "baby", meaning: "Babies symbolize new beginnings, innocence, and potential. Dreaming of a baby can represent your inner child or a new project/idea. It may also reflect your desire for children or nurturing qualities. Context matters—was the baby yours or someone else's?" },
+            { keyword: "death", meaning: "Death in dreams rarely predicts actual death. Instead, it symbolizes endings and transformations. Dreaming of death can mean you're letting go of old habits, relationships, or versions of yourself. It's often about rebirth and new beginnings." },
+            { keyword: "car", meaning: "Cars represent your life's direction and control. Being in the driver's seat means you're in control. A car without a driver suggests feeling powerless. Speed, traffic, and road conditions reflect your pace of life and obstacles you're facing." },
+            { keyword: "teeth", meaning: "Teeth dreams often relate to self-image and confidence. Losing teeth can symbolize aging fears or concerns about appearance. They can also represent communication issues or feeling powerless in a situation." },
+            { keyword: "chased", meaning: "Being chased reflects avoidance—you're running from a problem or emotion in waking life. Consider who or what is chasing you and what it might represent. This common dream often points to unresolved issues needing attention." },
+            { keyword: "elevator", meaning: "Elevators represent life's ups and downs. Going up suggests ambition or spiritual growth, while going down can indicate delving into your subconscious. Getting stuck may reflect feeling trapped in a situation." },
+            { keyword: "plane", meaning: "Airplanes symbolize major life transitions and aspirations. Taking off represents starting something new, while landing indicates completion. Crashes may signal fear of failure or worry about a decision." },
+            { keyword: "train", meaning: "Trains represent life's journey and the path you're on. Being on the wrong train or missing one can indicate fear of missing out or making wrong choices. The train tracks show the direction your life is taking." },
+            { keyword: "dog", meaning: "Dogs symbolize loyalty, friendship, and protection. A friendly dog represents trustworthy companions, while an aggressive dog may indicate a threatening person or your own repressed anger. Your relationship with the dog matters." },
+            { keyword: "cat", meaning: "Cats represent independence, intuition, and mystery. They can symbolize feminine energy or hidden aspects of yourself. A stray cat may represent untamed potential or something unclaimed in your life." },
+            { keyword: "bird", meaning: "Birds symbolize freedom, thoughts, and spiritual messages. The type of bird matters—crows may indicate transformation, doves represent peace, and eagles symbolize strength. Flying birds can represent aspirations." },
+            { keyword: "fish", meaning: "Fish represent emotions, intuition, and the unconscious. Swimming fish indicate emotional flow, while catching fish suggests harnessing opportunities. Dead or fish out of water can mean emotional strain." },
+            { keyword: "spider", meaning: "Spiders represent creativity, feminine power, or feeling trapped in a situation. They can symbolize a manipulative person or your own creative 'weaving' of plans. Fear of spiders in dreams reflects anxiety." },
+            { keyword: "money", meaning: "Money in dreams relates to self-worth and value. Finding money suggests new opportunities, losing money indicates insecurity, and stealing money can mean taking from others or yourself. Consider your feelings about the money." },
+            { keyword: "wedding", meaning: "Weddings represent union—whether with a person, idea, or aspect of yourself. They can symbolize commitment, new beginnings, or anxiety about commitment. The context and your emotions reveal the true meaning." },
+            { keyword: "school", meaning: "School dreams often reflect feelings about competence and testing. They may indicate anxiety about being evaluated or a desire to learn. Being unprepared for a test can mean fear of failure in waking life." },
+            { keyword: "exam", meaning: "Exam dreams relate to being evaluated or testing yourself. They often appear during times of decision-making or when you feel your abilities are being scrutinized. They can reflect real anxieties about performance." },
+            { keyword: "fire", meaning: "Fire symbolizes transformation, passion, and anger. Controlled fire can indicate positive change, while uncontrolled fire suggests overwhelming emotions. Fire can also represent enlightenment or spiritual awakening." },
+            { keyword: "forest", meaning: "Forests represent the unconscious mind and unknown aspects of yourself. Dense forests can feel threatening, while peaceful forests suggest spiritual growth. Getting lost may reflect confusion in waking life." },
+            { keyword: "beach", meaning: "Beaches represent transition between conscious and unconscious, land and water. They symbolize emotional boundaries and life's transitions. The beach setting can indicate your emotional state." },
+            { keyword: "mountain", meaning: "Mountains represent obstacles, goals, and spiritual growth. Climbing indicates working toward goals, while reaching the summit reflects achievement. Mountains can also symbolize barriers you're overcoming." },
+            { keyword: "road", meaning: "Roads represent your life path and journey. The road's condition and direction reflect your situation. A straight road suggests clarity, while a winding road indicates uncertainty about your direction." },
+            { keyword: "mirror", meaning: "Mirrors represent self-reflection and self-image. Seeing yourself in a mirror invites introspection. A broken mirror can symbolize shattered self-image or bad luck in some cultures." },
+            { keyword: "phone", meaning: "Phones in dreams relate to communication and connection. Trying to reach someone may indicate isolation. An unanswered phone can mean feel ignored. Texting may represent messages from your subconscious." },
+            { keyword: "computer", meaning: "Computers represent your mind and mental processes. Working on a computer can indicate processing information. Errors may reflect self-criticism or fear of making mistakes. It can also symbolize connectivity." },
+            { keyword: "job", meaning: "Work dreams reflect your professional life and feelings about competence. Job stress can manifest as work dreams. Being late or unprepared can reflect anxiety about performance or losing position." },
+            { keyword: "boss", meaning: "Dreaming of your boss can represent authority, expectations, or the part of you that criticizes. It may reflect your relationship with authority or your own inner critic. Consider your feelings toward the boss." },
+            { keyword: "family", meaning: "Family dreams often reflect your relationships and feelings about domestic life. Family members can represent different aspects of yourself. Conflict may indicate internal struggles or actual family tensions." },
+            { keyword: "ex", meaning: "Ex-partners appear to represent unfinished business or patterns. They may symbolize qualities you liked or disliked, or represent issues from past relationships that affect current ones." },
+            { keyword: "friend", meaning: "Friends in dreams often reflect qualities you see in them or want in yourself. They can also represent support or lack thereof. Consider what the friend represents to you personally." },
+            { keyword: "stranger", meaning: "Strangers can represent unknown aspects of yourself or new opportunities. They may symbolize parts of you that are not yet integrated or unfamiliar situations you're approaching." },
+            { keyword: "child", meaning: "Children represent your inner child, innocence, or potential. They can indicate new beginnings or your relationship with children in waking life. The child's age reflects different developmental stages." },
+            { keyword: "mother", meaning: "The mother figure represents nurturing, intuition, and the feminine aspect. She can symbolize your own mother or the mothering aspect of yourself. Dreams may reflect your relationship with your mother." },
+            { keyword: "father", meaning: "Father dreams often relate to authority, protection, and the masculine aspect. They can represent your actual father or your inner authority figure. Dreams may reflect your relationship with your father." },
+            { keyword: "animal", meaning: "Animals in dreams represent your primal instincts and natural behaviors. The animal type and your interaction with it reveal much about your relationship with your basic nature." },
+            { keyword: "monster", meaning: "Monsters represent repressed emotions, fears, or aspects of yourself you deny. They can symbolize external threats or internal struggles. Consider what the monster represents to you." },
+            { keyword: "ghost", meaning: "Ghosts can represent unresolved issues, past trauma, or lingering attachments. They may symbolize aspects of yourself you've 'killed off' or unacknowledged feelings. They can also represent spiritual messages." },
+            { keyword: "angel", meaning: "Angels represent protection, guidance, and spiritual messages. They can indicate you're on the right path or need divine intervention. Angels may also represent your higher self or idealized qualities." },
+            { keyword: "devil", meaning: "The devil represents shadow aspects, temptation, or repressed desires. He can symbolize internal conflicts, negative patterns, or external manipulators. Consider what tempts or troubles you." },
+            { keyword: "blood", meaning: "Blood represents life force, energy, and vitality. Bleeding can indicate loss or feeling drained. Blood can also symbolize family ties, shared heritage, or emotional bonds." },
+            { keyword: "eye", meaning: "Eyes represent perception, consciousness, and awareness. They can indicate you're being watched or judged. Eye contact reflects connection or confrontation. Changing eyes may represent shifted perspectives." },
+            { keyword: "hand", meaning: "Hands represent action, control, and giving or receiving. Open hands symbolize willingness, while closed fists indicate resistance or anger. Hands touching can represent connection." },
+            { keyword: "feet", meaning: "Feet represent your foundation, direction, and life path. Bare feet indicate groundedness or vulnerability. Walking in dreams shows your progress. Where you're going matters." },
+            { keyword: "hair", meaning: "Hair represents power, sexuality, and identity. Losing hair can indicate fear of aging or losing power. Long hair may symbolize strength or femininity. Cutting hair represents change." },
+            { keyword: "food", meaning: "Food represents nourishment, satisfaction, and needs. Eating in dreams can indicate fulfillment or greed. Food type matters—healthy food suggests good choices, while spoiled food indicates bad decisions." },
+            { keyword: "restaurant", meaning: "Restaurants represent social situations, choices, and sampling different experiences. They can indicate you're exploring options or feeling out of place. Consider the restaurant type and your experience." },
+            { keyword: "hospital", meaning: "Hospitals represent healing, vulnerability, or needing care. They can indicate you're recovering from something or need to take better care of yourself. Consider if you were a patient or visitor." },
+            { keyword: "church", meaning: "Churches represent spirituality, community, and moral values. They can indicate seeking guidance or feeling judged. Your experience in the dream reveals your relationship with spirituality." },
+            { keyword: "library", meaning: "Libraries represent knowledge, the unconscious, and hidden wisdom. They can indicate seeking answers or learning. The type of books and your ability to find them matter." },
+            { keyword: "prison", meaning: "Prison represents feeling trapped, limited, or restricted. It can indicate self-imposed limitations or external constraints. Consider what's 'imprisoning' you in waking life." },
+            { keyword: "zoo", meaning: "Zoos represent contained wildness, observed behaviors, or feeling like an exhibit. They can indicate something feels artificial or you're studying your own primal nature." },
+            { keyword: "ocean", meaning: "The ocean represents the vast unconscious, emotions, and mystery. Calm seas indicate peace, while stormy seas show emotional turbulence. The ocean depth relates to how deeply you're exploring yourself." }
+        ];
+
+        let searchCount = 0;
+        let symbolCount = dreams.length;
+
+        document.getElementById('symbolCount').textContent = symbolCount;
+
+        function toggleHelp() {
+            document.querySelector('.help-panel').classList.toggle('open');
+            document.querySelector('.overlay').classList.toggle('open');
+        }
+
+        function search(query) {
+            const searchInput = document.getElementById('searchInput');
+            searchInput.value = query;
+            performSearch(query);
+        }
+
+        function performSearch(query) {
+            const resultsSection = document.getElementById('resultsSection');
+            const q = query.toLowerCase().trim();
+            
+            if (!q) {
+                resultsSection.innerHTML = `
+                    <div class="no-results">
+                        <div class="no-results-icon">✨</div>
+                        <p>Enter a dream symbol above to get its interpretation</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Find matches
+            const matches = dreams.filter(d => d.keyword.includes(q));
+            
+            if (matches.length === 0) {
+                // Try fuzzy search - check if query is contained in meaning
+                const fuzzyMatches = dreams.filter(d => 
+                    d.meaning.toLowerCase().includes(q)
+                );
+                
+                if (fuzzyMatches.length > 0) {
+                    displayResults(fuzzyMatches, q);
+                } else {
+                    resultsSection.innerHTML = `
+                        <div class="no-results">
+                            <div class="no-results-icon">🔍</div>
+                            <p>No interpretations found for "${query}"</p>
+                            <p style="margin-top: 10px; font-size: 0.85rem;">Try: snake, water, falling, flying, house, baby, death, car, teeth, chase, elevator, plane, dog, cat, bird, fish, spider, money, wedding, school, fire, forest, beach, mountain, mirror, phone, job, family, friend</p>
+                        </div>
+                    `;
+                }
+            } else {
+                displayResults(matches, q);
+            }
+            
+            searchCount++;
+            document.getElementById('searchCount').textContent = searchCount;
+        }
+
+        function displayResults(matches, query) {
+            const resultsSection = document.getElementById('resultsSection');
+            
+            let html = '';
+            matches.forEach(dream => {
+                // Highlight the matching keyword
+                const highlighted = dream.keyword.replace(
+                    new RegExp(`(${query})`, 'gi'),
+                    '<strong style="color: var(--accent);">$1</strong>'
+                );
+                
+                html += `
+                    <div class="result-card">
+                        <div class="result-keyword">${highlighted}</div>
+                        <div class="result-meaning">${dream.meaning}</div>
+                    </div>
+                `;
+            });
+            
+            resultsSection.innerHTML = html;
+        }
+
+        // Debounce search input
+        let debounceTimer;
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => {
+                performSearch(e.target.value);
+            }, 300);
+        });
+
+        // Initial search for empty state
+        performSearch('');
+    </script>
+</body>
+</html>
